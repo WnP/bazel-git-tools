@@ -1,0 +1,71 @@
+"""Example MODULE.bazel showing how to use git_tools to fetch Git repositories."""
+
+module(name = "my_project", version = "1.0.0")
+
+# Add the git_tools module
+bazel_dep(name = "git_tools", version = "1.0.0")
+
+# Or use local override for development
+# local_path_override(
+#     module_name = "git_tools",
+#     path = "../git_tools",
+# )
+
+# Configure git tools (optional)
+git_config = use_extension("@git_tools//:extensions.bzl", "git_config")
+git_config.configure(
+    version = "2.43.0",
+    verify_tls = True,
+    shallow_clone = True,
+)
+
+# Fetch Git repositories
+git_deps = use_extension("@git_tools//:extensions.bzl", "git_deps")
+
+# Example 1: Basic repository
+git_deps.repository(
+    name = "bazel_skylib",
+    url = "https://github.com/bazelbuild/bazel-skylib.git",
+    sha = "27d429d8d036af3d010be837cc5924de1ca8d163",  # 1.7.1 release
+)
+use_repo(git_deps, "bazel_skylib")
+
+# Example 2: Repository with sparse checkout
+git_deps.repository(
+    name = "sparse_bazel",
+    url = "https://github.com/bazelbuild/bazel.git",
+    sha = "9656b8bc023919786376a683da898b0766b6cae5",
+    sparse_paths = [
+        "src/main/java/com/google/devtools/build/lib/rules",
+        "examples/",
+    ],
+    depth = 1,  # Shallow clone for performance
+)
+use_repo(git_deps, "sparse_bazel")
+
+# Example 3: Repository with submodules
+git_deps.repository(
+    name = "repo_with_submodules",
+    url = "https://github.com/example/repo-with-submodules.git",
+    sha = "abcdef1234567890abcdef1234567890abcdef12",
+    submodules = True,
+)
+use_repo(git_deps, "repo_with_submodules")
+
+# Example 4: Internal repository without TLS verification
+# git_deps.repository(
+#     name = "internal_repo",
+#     url = "https://internal-git.company.com/repo.git",
+#     sha = "1234567890abcdef1234567890abcdef12345678",
+#     verify_tls = False,
+# )
+# use_repo(git_deps, "internal_repo")
+
+# Example 5: Repository with .git directory kept (for version info)
+git_deps.repository(
+    name = "versioned_repo",
+    url = "https://github.com/example/versioned.git",
+    sha = "fedcba9876543210fedcba9876543210fedcba98",
+    strip_git = False,  # Keep .git directory
+)
+use_repo(git_deps, "versioned_repo")

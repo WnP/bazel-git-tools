@@ -1,0 +1,112 @@
+"""Examples demonstrating usage of git repositories fetched via MODULE.bazel.
+
+NOTE: These are example patterns for users to copy into their own projects.
+They assume repositories have been fetched in the user's MODULE.bazel file.
+"""
+
+# This BUILD file contains example patterns that users can copy.
+# It does not contain buildable targets since the referenced repositories
+# (@bazel_skylib, @sparse_bazel) are not fetched by this module.
+#
+# To use these patterns:
+# 1. Add the git_deps extension to your MODULE.bazel
+# 2. Define the repositories using git_deps.repository()
+# 3. Copy the relevant patterns from below into your BUILD files
+
+# Example patterns (for documentation - not buildable):
+
+## Example 1: Using files from an external git repository
+## Assumes MODULE.bazel has: git_deps.repository(name = "bazel_skylib", ...)
+# filegroup(
+#     name = "skylib_files",
+#     srcs = ["@bazel_skylib//:all_files"],
+#     visibility = ["//visibility:public"],
+# )
+
+## Example 2: Using specific files from a git repository
+# filegroup(
+#     name = "skylib_libs",
+#     srcs = [
+#         "@bazel_skylib//lib:paths.bzl",
+#         "@bazel_skylib//lib:shell.bzl",
+#         "@bazel_skylib//lib:collections.bzl",
+#     ],
+#     visibility = ["//visibility:public"],
+# )
+
+## Example 3: Creating an archive from fetched repository content
+## This runs during BUILD phase but uses already-fetched content
+# genrule(
+#     name = "create_skylib_archive",
+#     srcs = ["@bazel_skylib//:all_files"],
+#     outs = ["skylib.tar.gz"],
+#     cmd = "tar czf $@ -C external/bazel_skylib .",
+#     visibility = ["//visibility:public"],
+# )
+
+## Example 4: Processing files from a fetched repository
+# genrule(
+#     name = "list_skylib_bzl_files",
+#     srcs = ["@bazel_skylib//:all_files"],
+#     outs = ["skylib_bzl_files.txt"],
+#     cmd = "find external/bazel_skylib -type f -name '*.bzl' | sort > $@",
+#     visibility = ["//visibility:public"],
+# )
+
+## Example 5: Using sparse checkout repository
+## Assumes MODULE.bazel has: git_deps.repository(name = "sparse_bazel", sparse_paths = [...])
+# filegroup(
+#     name = "bazel_examples",
+#     srcs = ["@sparse_bazel//:all_files"],
+#     visibility = ["//visibility:public"],
+# )
+
+## Example 6: Combining multiple git repositories
+# filegroup(
+#     name = "combined_deps",
+#     srcs = [
+#         "@bazel_skylib//:all_files",
+#         "@sparse_bazel//:all_files",
+#     ],
+#     visibility = ["//visibility:public"],
+# )
+
+# Create a documentation file to help users understand the examples
+genrule(
+    name = "example_docs",
+    outs = ["EXAMPLES.md"],
+    cmd = """cat > $@ << 'EOF'
+# Git Tools Examples
+
+These examples show how to use git repositories fetched via MODULE.bazel.
+
+## Setup
+
+Add to your MODULE.bazel:
+
+```starlark
+bazel_dep(name = "git_tools", version = "1.0.0")
+
+git_deps = use_extension("@git_tools//:extensions.bzl", "git_deps")
+
+git_deps.repository(
+    name = "bazel_skylib",
+    url = "https://github.com/bazelbuild/bazel-skylib.git",
+    sha = "27d429d8d036af3d010be837cc5924de1ca8d163",
+)
+use_repo(git_deps, "bazel_skylib")
+```
+
+## Usage in BUILD Files
+
+Once repositories are fetched, you can use them in various ways:
+
+1. **Reference all files**: `@repo_name//:all_files`
+2. **Reference specific targets**: `@repo_name//path/to:target`
+3. **Create archives**: Use genrule with fetched content
+4. **Process files**: Use genrule to analyze repository content
+
+See the commented examples in this BUILD file for specific patterns.
+EOF""",
+    visibility = ["//visibility:public"],
+)

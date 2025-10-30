@@ -1,0 +1,51 @@
+"""BUILD file for Git tools tests."""
+
+load("@bazel_skylib//lib:unittest.bzl", "unittest")
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load(":providers_test.bzl", "providers_test_suite")
+load(":validation_test.bzl", "validation_test_suite")
+load(":implementation_test.bzl", "implementation_test_suite")
+load(":integration_test.bzl", "integration_test_suite")
+load(":error_handling_test.bzl", "error_handling_test_suite")
+load(":ssh_test.bzl", "ssh_test_suite")
+load(":ssh_regression_test.bzl", "ssh_regression_test_suite")
+
+package(default_visibility = ["//visibility:public"])
+
+# Test suites
+providers_test_suite()
+validation_test_suite()
+implementation_test_suite()
+integration_test_suite()
+error_handling_test_suite()
+ssh_test_suite()
+ssh_regression_test_suite()
+
+# Integration test that all modules load correctly
+build_test(
+    name = "load_test",
+    targets = [
+        "//:repository",
+        "//:extensions",
+        "//private:implementation",
+        "//private:providers",
+        "//private:validation",
+        "//private:constants",
+        "//private:git_download",
+    ],
+)
+
+# Test suite aggregate
+test_suite(
+    name = "all_tests",
+    tests = [
+        ":load_test",
+        ":providers_tests",
+        ":validation_tests",
+        ":implementation_tests",
+        ":integration_tests",
+        ":error_handling_tests",
+        ":ssh_tests",
+        ":ssh_regression_tests",
+    ],
+)

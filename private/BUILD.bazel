@@ -1,0 +1,42 @@
+"""Private BUILD file for Git tools implementation."""
+
+load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
+
+package(default_visibility = ["//visibility:public"])
+
+# Core implementation
+bzl_library(
+    name = "implementation",
+    srcs = ["implementation.bzl"],
+    deps = [
+        ":constants",
+        ":providers",
+        ":validation",
+    ],
+)
+
+# Strongly-typed providers
+bzl_library(
+    name = "providers",
+    srcs = ["providers.bzl"],
+)
+
+# Pure validation functions
+bzl_library(
+    name = "validation",
+    srcs = ["validation.bzl"],
+    deps = [":providers"],
+)
+
+# Constants and configuration
+bzl_library(
+    name = "constants",
+    srcs = ["constants.bzl"],
+)
+
+# Git download functionality
+bzl_library(
+    name = "git_download",
+    srcs = ["git_download.bzl"],
+    deps = [":constants"],
+)

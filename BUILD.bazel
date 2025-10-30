@@ -1,0 +1,27 @@
+"""Root BUILD file for Git tools module."""
+
+load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
+
+package(default_visibility = ["//visibility:public"])
+
+# Repository rule
+bzl_library(
+    name = "repository",
+    srcs = ["repository.bzl"],
+    deps = [
+        "@git_tools//private:implementation",
+    ],
+)
+
+# Module extension
+bzl_library(
+    name = "extensions",
+    srcs = ["extensions.bzl"],
+    deps = ["@git_tools//private:git_download"],
+)
+
+# Export all files for external use
+exports_files([
+    "repository.bzl",
+    "extensions.bzl",
+])

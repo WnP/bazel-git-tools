@@ -1,0 +1,20 @@
+"""Git tools module for managing Git repository operations in Bazel."""
+
+module(
+    name = "git_tools",
+    version = "1.0.0",
+)
+
+bazel_dep(name = "platforms", version = "0.0.11")
+bazel_dep(name = "bazel_skylib", version = "1.8.0")
+
+# Go toolchain dependencies for Git operations implementation
+bazel_dep(name = "rules_go", version = "0.46.0")
+bazel_dep(name = "gazelle", version = "0.35.0")
+
+# Extension for configuring Git version and settings
+git_config = use_extension("@git_tools//:extensions.bzl", "git_config")
+git_config.configure(
+    version = "2.43.0",  # Default Git version
+)
+use_repo(git_config, "git_runtime")
